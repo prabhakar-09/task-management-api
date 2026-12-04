@@ -15,7 +15,6 @@ public class TaskController {
 	
 	public TaskController(TaskService taskService) {
 	    this.taskService = taskService;
-//	    System.out.println("TaskController bean created!");
 	}
 
 	@GetMapping
