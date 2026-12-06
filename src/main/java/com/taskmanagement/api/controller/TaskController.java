@@ -1,9 +1,17 @@
 package com.taskmanagement.api.controller;
 
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.taskmanagement.api.model.Task;
 import com.taskmanagement.api.service.TaskService;
 
 @RestController
@@ -18,7 +26,22 @@ public class TaskController {
 	}
 
 	@GetMapping
-	public String getTasks() {
-		return "Task Management API is running";
+	public List<Task> getTasks() {
+		return taskService.getTasks();
+	}
+	
+	@PostMapping
+	public ResponseEntity<Task> createTask(@RequestBody Task task){
+		Task createdTask = taskService.createTask(task);
+		return ResponseEntity.status(HttpStatus.CREATED).body(createdTask);
+	}
+	@GetMapping("/{id}")
+	public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+		Task task = taskService.getTaskById(id);
+		
+		if(task != null) {
+			return ResponseEntity.ok(task);
+		}
+		return ResponseEntity.notFound().build();
 	}
 }
