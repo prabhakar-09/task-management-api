@@ -38,4 +38,29 @@ public class TaskService {
         }
         return null;
     }
+    
+    public Task updateTask(Long id, Task updateTask) {
+    	Task currentTask = getTaskById(id);
+    	if(currentTask == null) {
+    		return null;
+    	}
+    	
+		currentTask.setTitle(updateTask.getTitle());
+		currentTask.setDescription(updateTask.getDescription());
+		currentTask.setCompleted(updateTask.isCompleted());
+    	
+    	return currentTask;
+    }
+    
+    public boolean deleteTask(Long id) {
+        Task task = getTaskById(id);
+
+        if (task == null) {
+            return false;
+        }
+
+        return tasks.remove(task);
+    }
+    
+    
 }
