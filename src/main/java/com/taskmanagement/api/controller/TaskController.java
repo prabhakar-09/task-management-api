@@ -1,5 +1,6 @@
 package com.taskmanagement.api.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.taskmanagement.api.dto.TaskRequestDTO;
+import com.taskmanagement.api.dto.TaskResponseDTO;
+import com.taskmanagement.api.mapper.TaskMapper;
 import com.taskmanagement.api.model.Task;
 import com.taskmanagement.api.service.TaskService;
 
@@ -28,30 +32,49 @@ public class TaskController {
 	}
 
 	@GetMapping
-	public List<Task> getTasks() {
-		return taskService.getTasks();
+	public List<TaskResponseDTO> getTasks() {
+		List<Task> tasks = taskService.getTasks();
+		List<TaskResponseDTO> responseDTOs = new ArrayList<>();
+		
+		for (Task task : tasks) {
+		    responseDTOs.add(TaskMapper.toResponseDTO(task));
+		}
+		
+		return responseDTOs;
+		
 	}
 	
 	@PostMapping
-	public ResponseEntity<Task> createTask(@RequestBody Task task){
-		Task createdTask = taskService.createTask(task);
-		return ResponseEntity.status(HttpStatus.CREATED).body(createdTask);
+	public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO requestDTO) {
+
+	    Task task = TaskMapper.toModel(requestDTO);
+
+	    Task createdTask = taskService.createTask(task);
+	    TaskResponseDTO responseDTO = TaskMapper.toResponseDTO(createdTask);
+
+	    return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
 	}
+	
 	@GetMapping("/{id}")
-	public ResponseEntity<Task> getTaskById(@PathVariable Long id) {
+	public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long id) {
 		Task task = taskService.getTaskById(id);
 		
 		if(task != null) {
-			return ResponseEntity.ok(task);
+			TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(task);
+			return ResponseEntity.ok(taskResponseDTO);
 		}
 		return ResponseEntity.notFound().build();
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<Task> updateTaskById(@PathVariable Long id, @RequestBody Task task){
+	public ResponseEntity<TaskResponseDTO> updateTaskById(@PathVariable Long id, 
+			@RequestBody TaskRequestDTO requestDTO){
+		Task task = TaskMapper.toModel(requestDTO);
+		
 		Task taskResult = taskService.updateTask(id, task);
 		if(taskResult != null) {
-			return ResponseEntity.ok(taskResult);
+			TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(taskResult);
+			return ResponseEntity.ok(taskResponseDTO);
 		}
 		return ResponseEntity.notFound().build();
 	}
