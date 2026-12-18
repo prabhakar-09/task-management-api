@@ -16,9 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.taskmanagement.api.dto.TaskRequestDTO;
 import com.taskmanagement.api.dto.TaskResponseDTO;
+import com.taskmanagement.api.exception.TaskNotFoundException;
 import com.taskmanagement.api.mapper.TaskMapper;
 import com.taskmanagement.api.model.Task;
 import com.taskmanagement.api.service.TaskService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -45,7 +48,7 @@ public class TaskController {
 	}
 	
 	@PostMapping
-	public ResponseEntity<TaskResponseDTO> createTask(@RequestBody TaskRequestDTO requestDTO) {
+	public ResponseEntity<TaskResponseDTO> createTask(@Valid @RequestBody TaskRequestDTO requestDTO) {
 
 	    Task task = TaskMapper.toModel(requestDTO);
 
@@ -63,21 +66,21 @@ public class TaskController {
 			TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(task);
 			return ResponseEntity.ok(taskResponseDTO);
 		}
-		return ResponseEntity.notFound().build();
+		throw new TaskNotFoundException("Task not with ID: "+id);
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<TaskResponseDTO> updateTaskById(@PathVariable Long id, 
+	public ResponseEntity<TaskResponseDTO> updateTaskById(@Valid @PathVariable Long id, 
 			@RequestBody TaskRequestDTO requestDTO){
 		Task task = TaskMapper.toModel(requestDTO);
 		
 		Task taskResult = taskService.updateTask(id, task);
-		if(taskResult != null) {
-			TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(taskResult);
-			return ResponseEntity.ok(taskResponseDTO);
+		
+		TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(taskResult);
+		
+		return ResponseEntity.ok(taskResponseDTO);
+			
 		}
-		return ResponseEntity.notFound().build();
-	}
 	
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteTask(@PathVariable Long id) {

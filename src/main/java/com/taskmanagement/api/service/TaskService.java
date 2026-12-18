@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.taskmanagement.api.exception.TaskNotFoundException;
 import com.taskmanagement.api.model.Task;
 
 @Service
@@ -36,14 +37,11 @@ public class TaskService {
                 return task;
             }
         }
-        return null;
+        throw new TaskNotFoundException("Task not found with ID: " + id);
     }
     
     public Task updateTask(Long id, Task updateTask) {
     	Task currentTask = getTaskById(id);
-    	if(currentTask == null) {
-    		return null;
-    	}
     	
 		currentTask.setTitle(updateTask.getTitle());
 		currentTask.setDescription(updateTask.getDescription());
@@ -54,10 +52,6 @@ public class TaskService {
     
     public boolean deleteTask(Long id) {
         Task task = getTaskById(id);
-
-        if (task == null) {
-            return false;
-        }
 
         return tasks.remove(task);
     }

@@ -1,8 +1,14 @@
 package com.taskmanagement.api.dto;
 
-public class TaskRequestDTO {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
+public class TaskRequestDTO {
+	
+	@NotBlank(message = "Task title is required")
+	@Size(max = 100, message = "Title must not exceed 100 characters")
 	private String title;
+	@Size(max = 500, message = "Description must not exceed 500 characters")
 	private String description;
 	private boolean completed;
 	
