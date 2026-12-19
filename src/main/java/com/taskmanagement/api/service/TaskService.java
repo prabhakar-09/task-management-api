@@ -50,10 +50,9 @@ public class TaskService {
     	return currentTask;
     }
     
-    public boolean deleteTask(Long id) {
+    public void deleteTask(Long id) {
         Task task = getTaskById(id);
-
-        return tasks.remove(task);
+        tasks.remove(task);
     }
     
     

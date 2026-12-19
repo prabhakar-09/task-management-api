@@ -59,19 +59,16 @@ public class TaskController {
 	}
 	
 	@GetMapping("/{id}")
-	public ResponseEntity<TaskResponseDTO> getTaskById(@PathVariable Long id) {
-		Task task = taskService.getTaskById(id);
-		
-		if(task != null) {
-			TaskResponseDTO taskResponseDTO = TaskMapper.toResponseDTO(task);
-			return ResponseEntity.ok(taskResponseDTO);
-		}
-		throw new TaskNotFoundException("Task not with ID: "+id);
+	public ResponseEntity<TaskResponseDTO> getTaskById(
+	        @PathVariable Long id) {
+
+	    Task task = taskService.getTaskById(id);
+	    return ResponseEntity.ok(TaskMapper.toResponseDTO(task));
 	}
 	
 	@PutMapping("/{id}")
-	public ResponseEntity<TaskResponseDTO> updateTaskById(@Valid @PathVariable Long id, 
-			@RequestBody TaskRequestDTO requestDTO){
+	public ResponseEntity<TaskResponseDTO> updateTaskById(@PathVariable Long id, 
+			@Valid @RequestBody TaskRequestDTO requestDTO){
 		Task task = TaskMapper.toModel(requestDTO);
 		
 		Task taskResult = taskService.updateTask(id, task);
@@ -84,12 +81,7 @@ public class TaskController {
 	
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
-	    boolean deleted = taskService.deleteTask(id);
-
-	    if (deleted) {
-	        return ResponseEntity.noContent().build();
-	    }
-
-	    return ResponseEntity.notFound().build();
+	    taskService.deleteTask(id);
+	    return ResponseEntity.noContent().build();
 	}
 }
