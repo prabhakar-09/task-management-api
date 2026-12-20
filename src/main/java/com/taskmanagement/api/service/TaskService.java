@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.taskmanagement.api.exception.TaskNotFoundException;
 import com.taskmanagement.api.model.Task;
 import com.taskmanagement.api.repository.TaskRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TaskService {
@@ -16,33 +17,24 @@ public class TaskService {
 	public TaskService(TaskRepository taskRepository) {
 		this.taskRepository = taskRepository;
 	}
-
-//    private final List<Task> tasks = new ArrayList<>();
-//    private Long nextId = 4L;
-//
-//    public TaskService() {
-//        tasks.add(new Task(1L, "Learn Spring", "test", false));
-//        tasks.add(new Task(2L, "Learn SQL", "test", false));
-//        tasks.add(new Task(3L, "Learn MySQL", "test", false));
-//    }
-
+	
+	@Transactional(readOnly = true)
     public List<Task> getTasks() {
         return taskRepository.findAll();
     }
 
-    public Task createTask(Task task) {
-//        task.setId(nextId);
-//        nextId++;
-//        tasks.add(task);
-//        return task;
-    	return taskRepository.save(task);
-    }
+	@Transactional
+	public Task createTask(Task task) {
+	    return taskRepository.save(task);
+	}
 
+    @Transactional(readOnly = true)
     public Task getTaskById(Long id) {
     	return taskRepository.findById(id)
     			.orElseThrow(()-> new TaskNotFoundException("Task not found with ID: "+id));
     }
     
+    @Transactional
     public Task updateTask(Long id, Task updateTask) {
     	Task currentTask = getTaskById(id);
     	
@@ -50,9 +42,10 @@ public class TaskService {
 		currentTask.setDescription(updateTask.getDescription());
 		currentTask.setCompleted(updateTask.isCompleted());
     	
-    	return taskRepository.save(currentTask);
+    	return currentTask;
     }
     
+    @Transactional
     public void deleteTask(Long id) {
         Task task = getTaskById(id);
         taskRepository.delete(task);
