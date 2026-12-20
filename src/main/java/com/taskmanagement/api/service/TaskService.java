@@ -1,43 +1,46 @@
 package com.taskmanagement.api.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.taskmanagement.api.exception.TaskNotFoundException;
 import com.taskmanagement.api.model.Task;
+import com.taskmanagement.api.repository.TaskRepository;
 
 @Service
 public class TaskService {
+	
+	private final TaskRepository taskRepository;
+	
+	public TaskService(TaskRepository taskRepository) {
+		this.taskRepository = taskRepository;
+	}
 
-    private final List<Task> tasks = new ArrayList<>();
-    private Long nextId = 4L;
-
-    public TaskService() {
-        tasks.add(new Task(1L, "Learn Spring", "test", false));
-        tasks.add(new Task(2L, "Learn SQL", "test", false));
-        tasks.add(new Task(3L, "Learn MySQL", "test", false));
-    }
+//    private final List<Task> tasks = new ArrayList<>();
+//    private Long nextId = 4L;
+//
+//    public TaskService() {
+//        tasks.add(new Task(1L, "Learn Spring", "test", false));
+//        tasks.add(new Task(2L, "Learn SQL", "test", false));
+//        tasks.add(new Task(3L, "Learn MySQL", "test", false));
+//    }
 
     public List<Task> getTasks() {
-        return tasks;
+        return taskRepository.findAll();
     }
 
     public Task createTask(Task task) {
-        task.setId(nextId);
-        nextId++;
-        tasks.add(task);
-        return task;
+//        task.setId(nextId);
+//        nextId++;
+//        tasks.add(task);
+//        return task;
+    	return taskRepository.save(task);
     }
 
     public Task getTaskById(Long id) {
-        for (Task task : tasks) {
-            if (task.getId().equals(id)) {
-                return task;
-            }
-        }
-        throw new TaskNotFoundException("Task not found with ID: " + id);
+    	return taskRepository.findById(id)
+    			.orElseThrow(()-> new TaskNotFoundException("Task not found with ID: "+id));
     }
     
     public Task updateTask(Long id, Task updateTask) {
@@ -47,12 +50,12 @@ public class TaskService {
 		currentTask.setDescription(updateTask.getDescription());
 		currentTask.setCompleted(updateTask.isCompleted());
     	
-    	return currentTask;
+    	return taskRepository.save(currentTask);
     }
     
     public void deleteTask(Long id) {
         Task task = getTaskById(id);
-        tasks.remove(task);
+        taskRepository.delete(task);
     }
     
     
