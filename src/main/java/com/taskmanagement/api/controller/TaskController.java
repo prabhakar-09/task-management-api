@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.taskmanagement.api.dto.TaskRequestDTO;
 import com.taskmanagement.api.dto.TaskResponseDTO;
-import com.taskmanagement.api.exception.TaskNotFoundException;
 import com.taskmanagement.api.mapper.TaskMapper;
 import com.taskmanagement.api.model.Task;
 import com.taskmanagement.api.service.TaskService;
@@ -35,16 +35,17 @@ public class TaskController {
 	}
 
 	@GetMapping
-	public List<TaskResponseDTO> getTasks() {
-		List<Task> tasks = taskService.getTasks();
-		List<TaskResponseDTO> responseDTOs = new ArrayList<>();
-		
-		for (Task task : tasks) {
-		    responseDTOs.add(TaskMapper.toResponseDTO(task));
-		}
-		
-		return responseDTOs;
-		
+	public List<TaskResponseDTO> getTasks(
+	        @RequestParam(required = false) Boolean completed) {
+
+	    List<Task> tasks = taskService.getTasks(completed);
+	    List<TaskResponseDTO> responseDTOs = new ArrayList<>();
+
+	    for (Task task : tasks) {
+	        responseDTOs.add(TaskMapper.toResponseDTO(task));
+	    }
+
+	    return responseDTOs;
 	}
 	
 	@PostMapping

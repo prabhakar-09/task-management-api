@@ -19,9 +19,14 @@ public class TaskService {
 	}
 	
 	@Transactional(readOnly = true)
-    public List<Task> getTasks() {
-        return taskRepository.findAll();
-    }
+	public List<Task> getTasks(Boolean completed) {
+
+	    if (completed == null) {
+	        return taskRepository.findAll();
+	    }
+
+	    return taskRepository.findByCompleted(completed);
+	}
 
 	@Transactional
 	public Task createTask(Task task) {
