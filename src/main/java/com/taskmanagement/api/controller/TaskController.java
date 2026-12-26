@@ -36,9 +36,10 @@ public class TaskController {
 
 	@GetMapping
 	public List<TaskResponseDTO> getTasks(
-	        @RequestParam(required = false) Boolean completed) {
+	        @RequestParam(required = false) Boolean completed,
+	        @RequestParam(required = false) String keyword) {
 
-	    List<Task> tasks = taskService.getTasks(completed);
+	    List<Task> tasks = taskService.getTasks(completed, keyword);
 	    List<TaskResponseDTO> responseDTOs = new ArrayList<>();
 
 	    for (Task task : tasks) {

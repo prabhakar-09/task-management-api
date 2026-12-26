@@ -19,13 +19,26 @@ public class TaskService {
 	}
 	
 	@Transactional(readOnly = true)
-	public List<Task> getTasks(Boolean completed) {
+	public List<Task> getTasks(Boolean completed, String keyword) {
 
-	    if (completed == null) {
-	        return taskRepository.findAll();
+	    boolean hasKeyword = keyword != null && !keyword.isBlank();
+
+	    if (completed != null && hasKeyword) {
+	        return taskRepository
+	                .findByCompletedAndTitleContainingIgnoreCase(
+	                        completed, keyword.trim());
 	    }
 
-	    return taskRepository.findByCompleted(completed);
+	    if (hasKeyword) {
+	        return taskRepository.findByTitleContainingIgnoreCase(
+	                keyword.trim());
+	    }
+
+	    if (completed != null) {
+	        return taskRepository.findByCompleted(completed);
+	    }
+
+	    return taskRepository.findAll();
 	}
 
 	@Transactional
